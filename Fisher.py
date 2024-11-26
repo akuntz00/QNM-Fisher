@@ -20,12 +20,13 @@ fmax = 1.
 # Which modes to include in the waveform and over which to compute the Fisher matrix. 
 # Possible choices are 220, 221, 210, 330 and 440. 
 # If we include them all, the dimension of the Fisher is 20*20 (4 params for each mode).
-linearModes = ['220', '210', '330', '440'] 
+linearModes = ['220', '221', '210', '330', '440'] 
 # Parameter controlling the inclusion of quadratic modes
 # 0 for not including nonlinear modes at all in the model, 
-# 1: include the dominant QQNM both in the template and in the parameter estimation from Fisher,  
-# 2: All nonlinear modes coming from interactions among all linear modes will be included in the waveform template, but not in parameter estimation from Fisher (i.e. we assume we know quadratic modes). 
-# 2 NOT IMPLEMENTED YET!!
+# 1: include the dominant QQNM both in the template and in the parameter estimation from Fisher,
+# 2: include the dominant QQNM both in the template but not in the parameter estimation from Fisher (i.e. we assume we know this quadratic mode)
+# 3: All nonlinear modes coming from interactions among all linear modes will be included in the waveform template, but not in parameter estimation from Fisher (i.e. we assume we know all quadratic modes). 
+# 2,3 NOT IMPLEMENTED YET!!
 includeNL = 1 
 nbLinearModes = len(linearModes)
 
