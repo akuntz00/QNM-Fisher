@@ -182,14 +182,14 @@ def QNMAmpl(m1, m2, a1, a2, alpha, beta, gamma):
     A440=eta*(0.6505 + 2.978*eta*chim + 0.4262*chip*chim + 106.1*eta**3 + 67.45*eta**2*chip - 12.08*eta**2*chim - 1.738*eta*chip*chim - 2041*eta**4 - 614.2*eta**3*chip + 5974*eta**5 + 1387*eta**4*chip)/massFactor*np.abs(supprFactor)
     phi440=-(153.6 - 6463*eta + 114700*eta**2 - 1053000*eta**3 + 5278000*eta**4 + 478.4*eta**3*chip - 13680000*eta**5 - 1960*eta**4*chip + 65.4*eta**4*chim + 14320000*eta**6)/2 + np.angle(supprFactor)
     
-    #220r mode
+    #r220 mode
     omega = -np.conj(QNM_freq_highAccuracy(2,-2,0,afin))
     supprFactor = np.exp(-start_time*1j*omega)
     Ar220=eta*(0.001657 - 0.07586 * chim + 0.1762 * eta * chip + 1.358 * eta * chim + 0.1103 * chip**2 + 0.1361 * chim**2 - 0.03407 * eta**3 - 2.147 * eta**2 * chip - 7.814 * eta**2 * chim - 1.334 * eta * chip**2 - 1.295 * eta * chim**2 - 0.09387 * chip**3 - 0.01674 * chip * chim**2 + 5.870 * eta**3 * chip + 14.41 * eta**3 * chim + 3.323 * eta**2 * chip**2 + 2.948 * eta**2 * chim**2+ 0.1427 * eta * chip**3 - 0.03698 * chip**4)/massFactor*np.abs(supprFactor)
     phir220 = -(13.14 - 31.89 * eta + 5.247 * chip - 3.888 * chim
     + 12.24 * eta * chim + 2.571 * chip**2)/2+np.angle(supprFactor)
     
-    #210r mode
+    #r210 mode
     omega = -np.conj(QNM_freq_highAccuracy(2,-1,0,afin))
     supprFactor = np.exp(-start_time*1j*omega)
     Ar210=eta*(0.08673 - 0.2838 * chip - 0.08817 * chim - 10.79 * eta**2 + 2.238 * eta * chip + 0.3544 * eta * chim + 0.1870 * chip * chim + 0.2696 * chim**2 + 71.95 * eta**3 - 4.639 * eta**2 * chip - 2.673 * eta * chim**2 - 0.04592 * chip**2 * chim - 138.5 * eta**4 - 3.162 * eta**2 * chip * chim + 6.734 * eta**2 * chim**2)/massFactor*np.abs(supprFactor)
