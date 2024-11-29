@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 from numba import njit
 
-start_time=12 #Starting time for the fit, produces a suppression factor for the amplitudes
+start_time=10 #Starting time for the fit, produces a suppression factor for the amplitudes
 
 #Get file with fits of QNM freqs from Berti's website
 df = pd.read_csv("fits_QNM.dat", sep=' ', header=0)
@@ -70,13 +70,13 @@ def E_L_ISCO(a): #intermediate quantity defined in 1605.01938
     Z2 = (3*a**2 + Z1**2)**(1/2.)
     risco = 3 + Z2 - a/abs(a)*((3-Z1)*(3+Z1+2*Z2))**(1/2.)
     Eisco = (1-2/3/risco)**(1/2.)
-    Lisco = (2/3**(3/2.)*(1+2*(3*risco-2)**(1/2.)))
+    Lisco = 2/3**(3/2.)*(1+2*(3*risco-2)**(1/2.))
     return (Eisco, Lisco)
 
 @njit
 def remnantMassSpin(m1, m2, a1, a2, alpha, beta, gamma):
-    Mfin=(m1+m2)*(1-0.04826-0.01559*(a1*np.cos(beta)+a2*np.cos(gamma))
-                -0.00485*(a1*np.cos(beta)+a2*np.cos(gamma))**2) #cf 1206.3803
+    # Mfin=(m1+m2)*(1-0.04826-0.01559*(a1*np.cos(beta)+a2*np.cos(gamma))
+    #             -0.00485*(a1*np.cos(beta)+a2*np.cos(gamma))**2) #cf 1206.3803
     if m1>m2:
         msup = m1
         minf = m2
@@ -97,10 +97,19 @@ def remnantMassSpin(m1, m2, a1, a2, alpha, beta, gamma):
     atot = (asup*np.cos(angsup)+ainf*np.cos(anginf)*q**2)/(1+q)**2
     xi = 0.41616
     aeff = atot + nu*xi*(asup*np.cos(angsup)+ainf*np.cos(anginf))
-    Eisco, Lisco = E_L_ISCO(aeff)
-    l = abs(Lisco - 2*atot*(Eisco-1) + nu*(-1.2019*aeff-1.20764*aeff**2) + nu**2*(3.79245+1.18385*aeff+4.90494*aeff**2))
+    Eisco_atot, Lisco_atot = E_L_ISCO(atot)
+    Eisco_aeff, Lisco_aeff = E_L_ISCO(aeff)
+
+    # Mass radiated
+    p0 = 0.04827
+    p1 = 0.01707
+    Erad = (m1+m2)*(nu*(1-Eisco_atot) + 4*nu**2*(4*p0 + 16*p1*atot*(atot+1) + Eisco_atot - 1))
+    Mfin = m1 + m2 - Erad
+
+    # Final spin
+    l = abs(Lisco_aeff - 2*atot*(Eisco_aeff-1) + nu*(-3.82-1.2019*aeff-1.20764*aeff**2) + nu**2*(3.79245+1.18385*aeff+4.90494*aeff**2))
     afin = 1/(1+q)**2*(asup**2 + ainf**2*q**4 + 2*asup*ainf*q**2*np.cos(alpha) 
-        + 2*l*q*(asup*np.cos(angsup)+ainf*np.cos(anginf)*q**2) + l**2*q**2)**(1/2)
+        + 2*l*q*(asup*np.cos(angsup)+ainf*np.cos(anginf)*q**2) + l**2*q**2)**(1/2.)
     return Mfin, afin
     
 

@@ -25,8 +25,9 @@ fmax = 1.
 # Which modes to include in the waveform and over which to compute the Fisher matrix. 
 # Possible choices are 220, 221, 210, 211, 330, 331, 320, 440 and the retrograde modes r220, r210.
 # If we include them all, the dimension of the Fisher is 20*20 (4 params for each mode).
-linearModes = ['220', '221', '210', '330', '440', '211', '320', '331', 'r220', 'r210'] 
+#linearModes = ['220', '221', '210', '330', '440', '211', '320', '331', 'r220', 'r210'] 
 #linearModes = ['220', '221', '210', '330', '440'] 
+linearModes = ['220', '210', '330', '440'] 
 
 # Parameter controlling the inclusion of quadratic modes
 # 0 for not including nonlinear modes at all in the model, 
@@ -87,7 +88,7 @@ for mode in linearModes:
         paramList_derivatives += [A211, phi211, rew211, imw211]
     elif mode == '331':
         A331, phi331, rew331, imw331 = symbols('A331, phi331, rew331, imw331', real=True)
-        paramList_modes += [(3, 3, 0, False, A331, phi331, rew331, imw331)]
+        paramList_modes += [(3, 3, 1, False, A331, phi331, rew331, imw331)]
         paramList_all += [A331, phi331, rew331, imw331]
         paramList_derivatives += [A331, phi331, rew331, imw331]
     elif mode == '320':
@@ -188,11 +189,9 @@ if (includeNL==3):
                     print(e)
 
 
-
-
 # Project hplus and hcross on detector antenna pattern functions
-Fplus=np.sqrt(3)/2*0.5*(cos(2*psi)*(1+cos(theta)**2)*cos(2*phi) - sin(2*psi)*cos(theta)*sin(2*phi))
-Fcross=np.sqrt(3)/2*0.5*(sin(2*psi)*(1+cos(theta)**2)*cos(2*phi) + cos(2*psi)*cos(theta)*sin(2*phi))
+Fplus=np.sqrt(3)/2*(0.5*cos(2*psi)*(1+cos(theta)**2)*cos(2*phi) - sin(2*psi)*cos(theta)*sin(2*phi))
+Fcross=np.sqrt(3)/2*(0.5*sin(2*psi)*(1+cos(theta)**2)*cos(2*phi) + cos(2*psi)*cos(theta)*sin(2*phi))
 h=Fplus*hplus+Fcross*hcross
 hfun = njit(sig)(lambdify([paramList_all, f], h)) #Function generated from scipy, optimized by numba. frequency is a separate argument for the function because it will be useful later on to define an integrand.
 
