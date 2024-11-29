@@ -271,6 +271,7 @@ def get_params(A220, phi220, omega220, A221, phi221, omega221, A210, phi210, ome
 
 # Compute Fisher and SNR from initial parameters of the BBH (masses, spins, angles, distance)
 # alpha, beta, gamma refer to projections of the spins of the initial BHs, cf e.g. 1206.3803 and 1605.01938
+# !!! CAREFUL here m1, m2 are the detector-frame masses (=source frame mass*(1+z))
 
 def compute_fisher_SNR(m1, m2, a1, a2, alpha, beta, gamma, theta, phi, psi, phiSH, iota, dl):
     # Get remnant mass and spin from initial conditions

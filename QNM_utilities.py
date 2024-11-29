@@ -170,7 +170,7 @@ def QNMAmpl(m1, m2, a1, a2, alpha, beta, gamma):
     #330 mode
     omega = QNM_freq_highAccuracy(3,3,0,afin)
     supprFactor = np.exp(-start_time*1j*omega)
-    A330=eta*(0.2115*np.abs(chim)+np.sqrt(1-4*eta)*(1.820 + 0.6007 * chip + 0.4653 * chim + 16.49 * eta + 0.9369 * chip * chim - 0.2701 * chim**2 - 53.16 * eta**316 - 4.201 * eta**2 * chim  + 2.180 * eta * chip**2 - 6.289 * eta * chip * chim))/massFactor*np.abs(supprFactor)
+    A330=eta*(0.2115*np.abs(chim)+np.sqrt(1-4*eta)*(1.820 + 0.6007 * chip + 0.4653 * chim + 16.49 * eta**2 + 0.9369 * chip * chim - 0.2701 * chim**2 - 53.16 * eta**3 - 4.201 * eta**2 * chim  + 2.180 * eta * chip**2 - 6.289 * eta * chip * chim))/massFactor*np.abs(supprFactor)
     phi330 = -(0.08988 + 1.049 * eta * chip + 40.79 * eta**3)/2 + np.angle(supprFactor)
     
     #331 mode
