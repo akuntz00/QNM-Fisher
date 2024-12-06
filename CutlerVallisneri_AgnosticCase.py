@@ -730,8 +730,30 @@ def compute_fisher_SNR(N, m1, m2, a1, a2, alpha, beta, gamma, theta, phi, psi, p
     return (SNR, fisher, cov, dtheta, ap_modes)
 
 
-# In[20]:
+# In[52]:
 
 
-a,b,c,d,e = compute_fisher_SNR(10, 0.712903E+05 ,0.551872E+05, 0.145365E+00, 0.964189E+00, 0.549852E-01, 0.103755E+00, 0.499749E-01, 1, 1, 1, 1, 1, 150)
+def FindTemplate(m1, m2, a1, a2, alpha, beta, gamma, theta, phi, psi, phiSH, iota, dl):
+    nn = 1
+    while nn < 13:
+        print(nn)
+        a,b,c,d,e = compute_fisher_SNR(nn, m1, m2, a1, a2, alpha, beta, gamma, theta, phi, psi, phiSH, iota, dl)
+        if np.abs(d[0]) < np.sqrt(c[0,0]):
+            break
+        else:
+            nn = nn+1
+    modes = [(l, m, n) for (l, m, n, mirror, Am, phim, rew, imw) in e]
+    print('Modes=', modes)
+
+
+# In[53]:
+
+
+FindTemplate(0.712903E+06 ,0.551872E+06, 0.145365E+00, 0.964189E+00, 0.549852E-01, 0.103755E+00, 0.499749E-01, 1, 1, 1, 1, 1, 0.127082E+05)
+
+
+# In[ ]:
+
+
+
 
