@@ -39,6 +39,11 @@ linearModes = ['220', '210', '330', '440']
 includeNL = 0
 nbLinearModes = len(linearModes)
 
+# Which convention to use for the Fourier transform
+# 0: Echeverria-Finn, i.e. a simple theta function cutting the t<t0 part of the waveform
+# 1: Flanagan-Hugues, where t<0 waveform is obtained by mirroring the waveform with respect to t=t0 axis
+convFourier = 0
+
 
 
 #################### SYMPY DEFINITIONS ################
@@ -156,12 +161,24 @@ hplus = 0
 hcross = 0
 for mode in paramList_modes:
     (l, m, n, mirror, Am, phim, rew, imw) = mode
-    hplus += M*TSUN/(2*dl*Mpc/clight)*Am*Yplus(l, m, iota)*(
-        exp(I*phim+I*m*phiSH)/(imw-I*(2*np.pi*f-rew)) 
-       +exp(-I*phim-I*m*phiSH)/(imw-I*(2*np.pi*f+rew)))
-    hcross += M*TSUN/(2*dl*Mpc/clight)*I*Am*Ycross(l, m, iota)*(
-        exp(I*phim+I*m*phiSH)/(imw-I*(2*np.pi*f-rew)) 
-       -exp(-I*phim-I*m*phiSH)/(imw-I*(2*np.pi*f+rew)))
+    if (convFourier == 0):
+        hplus += M*TSUN/(2*dl*Mpc/clight)*Am*Yplus(l, m, iota)*(
+            exp(I*phim+I*m*phiSH)/(imw-I*(2*np.pi*f-rew)) 
+           +exp(-I*phim-I*m*phiSH)/(imw-I*(2*np.pi*f+rew))
+           )
+        hcross += M*TSUN/(2*dl*Mpc/clight)*I*Am*Ycross(l, m, iota)*(
+            exp(I*phim+I*m*phiSH)/(imw-I*(2*np.pi*f-rew)) 
+           -exp(-I*phim-I*m*phiSH)/(imw-I*(2*np.pi*f+rew))
+           )
+    else:
+        hplus += M*TSUN/(sqrt(2)*dl*Mpc/clight)*Am*Yplus(l, m, iota)*imw*(
+            exp(I*phim+I*m*phiSH)/(imw**2+(2*np.pi*f-rew)**2) 
+           +exp(-I*phim-I*m*phiSH)/(imw**2+(2*np.pi*f+rew)**2)
+           )
+        hcross += M*TSUN/(sqrt(2)*dl*Mpc/clight)*I*Am*Ycross(l, m, iota)*imw*(
+            exp(I*phim+I*m*phiSH)/(imw**2+(2*np.pi*f-rew)**2) 
+           -exp(-I*phim-I*m*phiSH)/(imw**2+(2*np.pi*f+rew)**2)
+           )
 
 # include all QQNMs if needed
 if (includeNL==3):
@@ -179,12 +196,24 @@ if (includeNL==3):
                     phim = np.angle(ratio) + phim1 + phim2
                     rew = rew1 + rew2
                     imw = imw1 + imw2
-                    hplus += M*TSUN/(2*dl*Mpc/clight)*Am*Yplus(l, m, iota)*(
-                        exp(I*phim+I*m*phiSH)/(imw-I*(2*np.pi*f-rew)) 
-                       +exp(-I*phim-I*m*phiSH)/(imw-I*(2*np.pi*f+rew)))
-                    hcross += M*TSUN/(2*dl*Mpc/clight)*I*Am*Ycross(l, m, iota)*(
-                        exp(I*phim+I*m*phiSH)/(imw-I*(2*np.pi*f-rew)) 
-                       -exp(-I*phim-I*m*phiSH)/(imw-I*(2*np.pi*f+rew)))
+                    if (convFourier == 0):
+                        hplus += M*TSUN/(2*dl*Mpc/clight)*Am*Yplus(l, m, iota)*(
+                            exp(I*phim+I*m*phiSH)/(imw-I*(2*np.pi*f-rew)) 
+                           +exp(-I*phim-I*m*phiSH)/(imw-I*(2*np.pi*f+rew))
+                           )
+                        hcross += M*TSUN/(2*dl*Mpc/clight)*I*Am*Ycross(l, m, iota)*(
+                            exp(I*phim+I*m*phiSH)/(imw-I*(2*np.pi*f-rew)) 
+                           -exp(-I*phim-I*m*phiSH)/(imw-I*(2*np.pi*f+rew))
+                           )
+                    else:
+                        hplus += M*TSUN/(sqrt(2)*dl*Mpc/clight)*Am*Yplus(l, m, iota)*imw*(
+                            exp(I*phim+I*m*phiSH)/(imw**2+(2*np.pi*f-rew)**2) 
+                           +exp(-I*phim-I*m*phiSH)/(imw**2+(2*np.pi*f+rew)**2)
+                           )
+                        hcross += M*TSUN/(sqrt(2)*dl*Mpc/clight)*I*Am*Ycross(l, m, iota)*imw*(
+                            exp(I*phim+I*m*phiSH)/(imw**2+(2*np.pi*f-rew)**2) 
+                           -exp(-I*phim-I*m*phiSH)/(imw**2+(2*np.pi*f+rew)**2)
+                           )
                 except Exception as e:
                     print(e)
 
