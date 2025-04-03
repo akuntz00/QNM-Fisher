@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 from numba import njit
 
-start_time=10 #Starting time for the fit, produces a suppression factor for the amplitudes
+start_time=20 #Starting time for the fit, produces a suppression factor for the amplitudes
 
 #Get file with fits of QNM freqs from Berti's website
 df = pd.read_csv("fits_QNM.dat", sep=' ', header=0)
@@ -114,6 +114,7 @@ def remnantMassSpin(m1, m2, a1, a2, alpha, beta, gamma):
     
 
 #Compute QNM amplitudes using the fits in Berti's paper ArXiv:2310.04489
+#For quadratic modes, use 2410.14529
 @njit
 def QNMAmpl(m1, m2, a1, a2, alpha, beta, gamma):
     eta = m1*m2/(m1+m2)**2
@@ -204,14 +205,45 @@ def QNMAmpl(m1, m2, a1, a2, alpha, beta, gamma):
     Ar210=eta*(0.08673 - 0.2838 * chip - 0.08817 * chim - 10.79 * eta**2 + 2.238 * eta * chip + 0.3544 * eta * chim + 0.1870 * chip * chim + 0.2696 * chim**2 + 71.95 * eta**3 - 4.639 * eta**2 * chip - 2.673 * eta * chim**2 - 0.04592 * chip**2 * chim - 138.5 * eta**4 - 3.162 * eta**2 * chip * chim + 6.734 * eta**2 * chim**2)/massFactor*np.abs(supprFactor)
     phir210 = -(9.273 - 21.85 * eta + 3.373 * chip + 14.03 * eta**2 + 7.836 * eta * chip - 3.304 * eta * chim + 3.543 * chip**2 + 3.424 * chip * chim - 22.07 * eta**2 * chip + 15.32 * eta**2 * chim - 11.25 * eta * chip * chim + 4.089 * eta * chim**2 + 2.102 * chip**3 + 1.508 * chip * chim**2)/2+np.angle(supprFactor)
     
-    #NL mode 220*220
-    ANL = (0.170-0.042*afin)*A220**2
-    phiNL = -0.077 + 2*phi220
+    #NL mode 220*220, from the fits of 2410.14529
+    Rpp220220 = (0.1371 - 0.005585*afin + 0.01943*afin**2 - 0.2619*afin**3 + 0.8867*afin**4
+           -1.592*afin**5 + 1.412*afin**6 - 0.4997*afin**7
+          )*np.exp(1j*(-0.08353 + 0.09268*afin + 0.1207*afin**2 - 0.7802*afin**3 + 2.712*afin**4
+                       - 4.846*afin**5 + 4.292*afin**6 - 1.509*afin**7
+                  ))
+
+    Rpm220220 = (0.0165 - 0.0001457*afin + 0.006129*afin**2 - 0.04495*afin**3 + 0.1308*afin**4
+           - 0.1975*afin**5 + 0.1517*afin**6 - 0.04564*afin**7
+          )*np.exp(1j*(0.0627 - 0.1758*afin - 0.1173*afin**2 + 1.938*afin**3 - 8.759*afin**4
+                       + 16.69*afin**5 - 15.12*afin**6 + 5.295*afin**7
+                  ))
+
+    ANL = np.abs(Rpp220220 + 2*Rpm220220) * A220**2
+    phiNL = np.angle(Rpp220220 + 2*Rpm220220) + 2*phi220
+
     
     #NL mode 220*330
-    ANL2 = 0.448*A220*A330
-    phiNL2 = -0.172 + phi220 + phi330
-    
+    Rpp330220 = ( 0.3608 + 0.02932*afin + 0.07302*afin**2 - 0.8313*afin**3
+           + 2.784*afin**4 - 4.999*afin**5 + 4.432*afin**6 - 1.568*afin**7
+          )*np.exp(1j*(-0.1163 + 0.09638*afin + 0.123*afin**2 - 0.709*afin**3 + 2.481*afin**4
+                       - 4.433*afin**5 + 3.927*afin**6 - 1.383*afin**7
+                  ))
+
+    Rpm330220 = (0.05032 + 0.003027*afin + 0.01122*afin**2 - 0.1226*afin**3
+           + 0.4119*afin**4 - 0.7302*afin**5 + 0.6395*afin**6 - 0.2213*afin**7
+          )*np.exp(1j*(0.1351 - 0.04489*afin - 0.137*afin**2 + 0.8002*afin**3 - 2.83*afin**4
+                       + 4.876*afin**5 - 4.211*afin**6 + 1.396*afin**7
+                  ))
+
+    Rmp330220 = (0.009198  + 0.001532*afin - 0.0002162*afin**2 + 0.003541*afin**3
+           - 0.0189*afin**4 + 0.04243*afin**5 - 0.04322*afin**6 + 0.01752*afin**7
+          )*np.exp(1j*(-3.005 - 0.1198*afin - 0.101*afin**2 + 0.4773*afin**3 - 2.07*afin**4
+                       + 3.604*afin**5 - 3.137*afin**6 + 1.037*afin**7
+                  ))
+
+    ANL2 = np.abs(Rpp330220 + Rpm330220 - Rmp330220) * A330*A220
+    phiNL2 = np.angle(Rpp330220 + Rpm330220 - Rmp330220) + phi330 + phi220
+        
 
     return (A220, phi220, A221, phi221, A210, phi210, A211, phi211, A330, phi330, A331, phi331, A320, phi320, A440, phi440, Ar220, phir220, Ar210, phir210, ANL, phiNL, ANL2, phiNL2)
 
